@@ -5,7 +5,6 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="${PROJECT_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
-TEMPLATE="$SCRIPT_DIR/xmrig-idle.service"
 UNIT="$HOME/.config/systemd/user/xmrig-idle.service"
 
 command -v python3  >/dev/null || { echo "ERROR: python3 not found";       exit 1; }
@@ -21,21 +20,13 @@ if ! command -v xprintidle >/dev/null 2>&1; then
     echo "  GNOME Wayland is detected automatically (no package needed)."
 fi
 
-# Carry the graphical session's display vars into the user unit
-ENV_VARS=""
-[ -n "${DISPLAY:-}" ]        && ENV_VARS="Environment=DISPLAY=$DISPLAY"
-[ -n "${XAUTHORITY:-}" ]     && ENV_VARS="$ENV_VARS
-Environment=XAUTHORITY=$XAUTHORITY"
-[ -n "${WAYLAND_DISPLAY:-}" ] && ENV_VARS="$ENV_VARS
-Environment=WAYLAND_DISPLAY=$WAYLAND_DISPLAY"
+# Load the shared unit renderer (sources render_unit, no side effects)
+# shellcheck source=render.sh
+source "$SCRIPT_DIR/render.sh"
 
+# Generate the unit file from the current session's display env.
 mkdir -p "$HOME/.config/systemd/user"
-# Escape sed replacement strings (protect against &, |, \, newline in paths)
-escaped_project_dir=$(printf '%s\n' "$PROJECT_DIR" | sed 's/[&|\\]/\\&/g')
-escaped_env_vars=$(printf '%s\n' "$ENV_VARS" | sed 's/[&|\\]/\\&/g')
-sed -e "s|__PROJECT_DIR__|$escaped_project_dir|g" \
-    -e "s|__ENV_VARS__|$escaped_env_vars|g" \
-    "$TEMPLATE" > "$UNIT"
+render_unit "${DISPLAY:-}" "${XAUTHORITY:-}" "${WAYLAND_DISPLAY:-}" "$PROJECT_DIR" > "$UNIT"
 
 systemctl --user daemon-reload
 systemctl --user enable --now xmrig-idle.service

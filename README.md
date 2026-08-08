@@ -52,6 +52,20 @@ docker compose down           # PARA TUDO e remove o container
 docker compose down -v        # como acima + remove a imagem
 ```
 
+## Se o hashrate ficar em 0 H/s
+
+Antes de tudo, confirme que o **nome do pool resolve por DNS na sua máquina**
+(o container herda o DNS do host):
+
+```bash
+getent hosts pool.supportxmr.com   # Linux/macOS
+# ou em um navegador: https://pool.supportxmr.com (deve carregar)
+```
+
+Se o comando não retorna um IP, ajuste o `POOL_URL` no `.env` para um endereço
+que resolva (ou corrija o DNS do sistema). Depois recrie o container:
+`docker compose up -d --force-recreate`.
+
 ## Automação de ociosidade por SO
 
 ### Linux (systemd — serviço do usuário)
@@ -113,9 +127,18 @@ monero-docker-mining/
 ├── docker-compose.yml
 ├── .env.example       # modelo de configuração
 ├── scripts/
-│   ├── linux/         # idle_monitor.py + systemd unit + instalador
+│   ├── linux/         # idle_monitor.py + instalador + render.sh (gera o unit systemd)
 │   └── windows/       # serviço pywin32 + instaladores
 └── README.md
+```
+
+> O unit do serviço systemd é **gerado dinamicamente** pelo `render.sh` a partir
+> das variáveis de exibição da sua sessão gráfica — não editando um template.
+
+## Testes (opcional)
+
+```bash
+./scripts/test.sh        # requer bats (sudo apt install bats)
 ```
 
 ## Segurança
