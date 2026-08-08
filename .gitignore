@@ -1,0 +1,2 @@
+# .gitignore for Monero Docker mining project
+.env

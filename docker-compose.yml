@@ -1,0 +1,17 @@
+services:
+  xmrig:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: xmrig
+    restart: unless-stopped
+    environment:
+      - WALLET_ADDRESS=${WALLET_ADDRESS:?WALLET_ADDRESS is required — set it in .env}
+      - POOL_URL=${POOL_URL:-pool.supportxmr.com:3333}
+      - WORKER_NAME=${WORKER_NAME:-worker1}
+      - THREADS=${THREADS:-auto}
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
