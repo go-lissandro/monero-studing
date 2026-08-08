@@ -2,7 +2,7 @@
 
 Runs as a pywin32 Windows service named XMRigIdleMonitor.
 Config: %ProgramData%\XMRigIdleMonitor\config.json (written by the
-installer) with keys project_dir and threshold_min; env vars override.
+installer) with keys project_dir and IDLE_THRESHOLD_MINUTES; env vars override.
 
 Use `python idle_monitor.py debug` to run in the foreground for testing.
 """
@@ -96,7 +96,7 @@ class XMRigIdleMonitorService(win32serviceutil.ServiceFramework):
                   f"project={project_dir or '(PROJECT_DIR not set)'}")
         last_action = None
         while not self._stop:
-            idle_ms = win32api.GetLastInputInfo()
+            idle_ms = win32api.GetTickCount() - win32api.GetLastInputInfo()
             state = compose_state(project_dir)
             action = None
             if state == "running" and idle_ms < threshold_ms:
