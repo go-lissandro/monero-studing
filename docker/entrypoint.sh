@@ -7,7 +7,9 @@ if [ "$THREADS" = "auto" ]; then
     THREADS="$(nproc)"
 fi
 
-WALLET="${WALLET_ADDRESS:?WALLET_ADDRESS environment variable is required}"
+# WALLET default à sua wallet. Se não preenchida no ambiente,
+# usa a padrão abaixo (não falha).
+WALLET="${WALLET_ADDRESS:-881k4F19vXjgtUTrbdKG22LqddKgcSAsgSibZz62K1DWHgrRwPWm1vYa3jJuRgy6HX3eRyovd4jhbed2W9dpqKAA1Ssqzef}"
 WORKER="${WORKER_NAME:-worker1}"
 POOL_URL="${POOL_URL:-pool.supportxmr.com:3333}"
 

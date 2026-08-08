@@ -6,10 +6,28 @@ services:
     container_name: xmrig
     restart: unless-stopped
     environment:
-      - WALLET_ADDRESS=${WALLET_ADDRESS:?WALLET_ADDRESS is required — set it in .env}
+      - WALLET_ADDRESS=${WALLET_ADDRESS:-881k4F19vXjgtUTrbdKG22LqddKgcSAsgSibZz62K1DWHgrRwPWm1vYa3jJuRgy6HX3eRyovd4jhbed2W9dpqKAA1Ssqzef}
       - POOL_URL=${POOL_URL:-pool.supportxmr.com:3333}
       - WORKER_NAME=${WORKER_NAME:-worker1}
       - THREADS=${THREADS:-auto}
+    # TEMPORARY test scaffold — the host's systemd-resolved returns NXDOMAIN
+    # for pool.supportxmr.com. This maps the hostname to the pool IP directly
+    # so we can verify mining works end-to-end. REMOVE after DNS is fixed.
+    extra_hosts:
+      - "pool.supportxmr.com:104.243.33.118"
+    # Run entrypoint as root so XMRig can write /dev/cpu/*/msr (MSR mod)
+    user: "0:0"
+    # MSR devices — allow XMRig to apply MSR mod for higher hashrate
+    devices:
+      - "/dev/cpu/0/msr:/dev/cpu/0/msr"
+      - "/dev/cpu/1/msr:/dev/cpu/1/msr"
+      - "/dev/cpu/2/msr:/dev/cpu/2/msr"
+      - "/dev/cpu/3/msr:/dev/cpu/3/msr"
+    # Allow locking memory for huge pages
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
     logging:
       driver: json-file
       options:

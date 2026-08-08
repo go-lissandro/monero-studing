@@ -1,4 +1,5 @@
 # .gitignore for Monero Docker mining project
 .env
+.env.bak
 __pycache__/
 tests/mock-bin/
