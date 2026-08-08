@@ -30,8 +30,11 @@ Environment=XAUTHORITY=$XAUTHORITY"
 Environment=WAYLAND_DISPLAY=$WAYLAND_DISPLAY"
 
 mkdir -p "$HOME/.config/systemd/user"
-sed -e "s|__PROJECT_DIR__|$PROJECT_DIR|g" \
-    -e "s|__ENV_VARS__|$ENV_VARS|g" \
+# Escape sed replacement strings (protect against &, |, \, newline in paths)
+escaped_project_dir=$(printf '%s\n' "$PROJECT_DIR" | sed 's/[&|\\]/\\&/g')
+escaped_env_vars=$(printf '%s\n' "$ENV_VARS" | sed 's/[&|\\]/\\&/g')
+sed -e "s|__PROJECT_DIR__|$escaped_project_dir|g" \
+    -e "s|__ENV_VARS__|$escaped_env_vars|g" \
     "$TEMPLATE" > "$UNIT"
 
 systemctl --user daemon-reload
